@@ -7,3 +7,4 @@ def count_chars(s):
             d[ch] = 1
     return d
 print(count_chars("hello"))
+# 第二次提交前改的
