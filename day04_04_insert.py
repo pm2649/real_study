@@ -44,7 +44,7 @@ client.flush("kb_lecture")
 
 print(client.query(collection_name="kb_lecture", filter="id >= 0",
                    output_fields=["id"], limit=3))
-question = "RAG 系统的整体架构是什么？"
+question = "RAG 系统的作者是谁？"
 
 qv = emb.embed_query(question)
 
@@ -58,3 +58,18 @@ hits = client.search(
 for h in hits:
     print(round(h["distance"], 3), h["entity"]["source"],
           h["entity"]["text"][:40].replace("\n", " "))
+from langchain_ollama import ChatOllama
+
+llm = ChatOllama(model="qwen2.5:7b", temperature=0)
+
+context = "\n\n".join(h["entity"]["text"] for h in hits)
+
+prompt = f"""只能依据下面的资料回答；资料里没有就说“资料中没有提到”。
+
+资料：
+{context}
+
+问题：{question}
+回答："""
+
+print(llm.invoke(prompt).content)
